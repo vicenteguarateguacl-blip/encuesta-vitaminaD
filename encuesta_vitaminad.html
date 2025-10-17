@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Encuesta Vitamina D</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f7f7;
+      padding: 20px;
+      color: #333;
+      text-align: center;
+    }
+    h1 {
+      color: #0066cc;
+    }
+    form {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      display: inline-block;
+      text-align: left;
+      margin-bottom: 30px;
+    }
+    .pregunta {
+      margin-bottom: 15px;
+    }
+    button {
+      background: #0066cc;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #004a99;
+    }
+    canvas {
+      margin-top: 20px;
+    }
+    #qrcode {
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Encuesta sobre Consumo de Alimentos con Vitamina D</h1>
+
+  <form id="encuestaForm">
+    <div class="pregunta">1. ¿Consume Salmón (cocido)? 
+      <input type="radio" name="Salmón" value="Sí">Sí 
+      <input type="radio" name="Salmón" value="No">No
+    </div>
+    <div class="pregunta">2. ¿Consume Atún en lata? 
+      <input type="radio" name="Atún" value="Sí">Sí 
+      <input type="radio" name="Atún" value="No">No
+    </div>
+    <div class="pregunta">3. ¿Consume Sardinas en lata? 
+      <input type="radio" name="Sardinas" value="Sí">Sí 
+      <input type="radio" name="Sardinas" value="No">No
+    </div>
+    <div class="pregunta">4. ¿Consume Caballa? 
+      <input type="radio" name="Caballa" value="Sí">Sí 
+      <input type="radio" name="Caballa" value="No">No
+    </div>
+    <div class="pregunta">5. ¿Consume Aceite de hígado de bacalao? 
+      <input type="radio" name="Bacalao" value="Sí">Sí 
+      <input type="radio" name="Bacalao" value="No">No
+    </div>
+    <div class="pregunta">6. ¿Consume Hígado de res? 
+      <input type="radio" name="Hígado" value="Sí">Sí 
+      <input type="radio" name="Hígado" value="No">No
+    </div>
+    <div class="pregunta">7. ¿Consume Yema de huevo? 
+      <input type="radio" name="Huevo" value="Sí">Sí 
+      <input type="radio" name="Huevo" value="No">No
+    </div>
+    <div class="pregunta">8. ¿Consume Leche fortificada? 
+      <input type="radio" name="Leche" value="Sí">Sí 
+      <input type="radio" name="Leche" value="No">No
+    </div>
+    <div class="pregunta">9. ¿Consume Yogur fortificado? 
+      <input type="radio" name="Yogur" value="Sí">Sí 
+      <input type="radio" name="Yogur" value="No">No
+    </div>
+    <div class="pregunta">10. ¿Consume Queso fortificado? 
+      <input type="radio" name="Queso" value="Sí">Sí 
+      <input type="radio" name="Queso" value="No">No
+    </div>
+    <div class="pregunta">11. ¿Consume Champiñones expuestos al sol? 
+      <input type="radio" name="Champiñones" value="Sí">Sí 
+      <input type="radio" name="Champiñones" value="No">No
+    </div>
+    <div class="pregunta">12. ¿Consume Leches vegetales fortificadas? 
+      <input type="radio" name="LechesVegetales" value="Sí">Sí 
+      <input type="radio" name="LechesVegetales" value="No">No
+    </div>
+    <div class="pregunta">13. ¿Consume Margarina fortificada? 
+      <input type="radio" name="Margarina" value="Sí">Sí 
+      <input type="radio" name="Margarina" value="No">No
+    </div>
+    <div class="pregunta">14. ¿Consume Jugo de naranja fortificado? 
+      <input type="radio" name="Jugo" value="Sí">Sí 
+      <input type="radio" name="Jugo" value="No">No
+    </div>
+
+    <button type="submit">Ver resultados</button>
+  </form>
+
+  <canvas id="grafico" width="400" height="300"></canvas>
+  <div id="qrcode"></div>
+
+  <script>
+    const form = document.getElementById("encuestaForm");
+    const ctx = document.getElementById("grafico").getContext("2d");
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const respuestas = {};
+      const inputs = form.querySelectorAll("input[type=radio]:checked");
+
+      inputs.forEach(input => {
+        const nombre = input.name;
+        const valor = input.value;
+        respuestas[nombre] = valor;
+      });
+
+      localStorage.setItem("respuestasEncuesta", JSON.stringify(respuestas));
+
+      const etiquetas = Object.keys(respuestas);
+      const datos = etiquetas.map(p => respuestas[p] === "Sí" ? 1 : 0);
+
+      new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: etiquetas,
+          datasets: [{
+            label: "Consumo de alimentos ricos en Vitamina D (1 = Sí, 0 = No)",
+            data: datos,
+            backgroundColor: "#4CAF50"
+          }]
+        },
+        options: {
+          scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+          plugins: { legend: { display: false } }
+        }
+      });
+    });
+
+    // Crear QR para compartir la encuesta
+    const qrDiv = document.getElementById("qrcode");
+    const url = window.location.href;
+    new QRCode(qrDiv, {
+      text: url,
+      width: 150,
+      height: 150
+    });
+  </script>
+</body>
+</html>
